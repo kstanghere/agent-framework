@@ -356,6 +356,21 @@ public sealed class FoundryEvalConverterTests
     }
 
     [Fact]
+    public void BuildTestingCriteria_ResponseCompletenessEvaluator_IncludesGroundTruth()
+    {
+        // Act
+        var criteria = FoundryEvalConverter.BuildTestingCriteria(
+            ["response_completeness"], "gpt-4o-mini", includeDataMapping: true);
+
+        // Assert
+        Assert.Single(criteria);
+        Assert.Equal("builtin.response_completeness", criteria[0].EvaluatorName);
+        var mapping = criteria[0].DataMapping;
+        Assert.NotNull(mapping);
+        Assert.Equal("{{item.ground_truth}}", mapping["ground_truth"]);
+    }
+
+    [Fact]
     public void BuildTestingCriteria_NonGroundTruthEvaluator_OmitsGroundTruth()
     {
         var criteria = FoundryEvalConverter.BuildTestingCriteria(
@@ -507,6 +522,18 @@ public sealed class FoundryEvalConverterTests
         // Assert
         Assert.Single(missing);
         Assert.Equal("similarity", missing[0]);
+    }
+
+    [Fact]
+    public void FindMissingGroundTruthEvaluators_NoGroundTruth_ReturnsResponseCompleteness()
+    {
+        // Act
+        var missing = FoundryEvalConverter.FindMissingGroundTruthEvaluators(
+            [FoundryEvals.ResponseCompleteness, "relevance"], hasGroundTruth: false);
+
+        // Assert
+        Assert.Single(missing);
+        Assert.Equal(FoundryEvals.ResponseCompleteness, missing[0]);
     }
 
     [Fact]

@@ -390,6 +390,7 @@ internal static class FoundryEvalConverter
     internal static readonly HashSet<string> GroundTruthEvaluators = new(StringComparer.OrdinalIgnoreCase)
     {
         "builtin.similarity",
+        "builtin.response_completeness",
     };
 
     // Short name → fully-qualified name mapping.
